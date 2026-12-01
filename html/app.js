@@ -385,7 +385,8 @@ var LANG = {
         fw_done: "The switch verified the image and rebooted into it. The session was reset, so you will be asked to log in again.",
         fw_login: "Go to login",
         fw_rebooting: "switch is rebooting...",
-        fw_timeout: "switch has not come back after 150 s: check power / serial console"
+        fw_timeout: "switch has not come back after 150 s: check power / serial console",
+        fw_toosmall: "Updates via HTTP are not supported on flash sizes < 1MB"
     },
     ja: {
         nav_dash: "ダッシュボード",
@@ -693,7 +694,8 @@ var LANG = {
         fw_done: "スイッチはイメージを検証し、新しいイメージで再起動しました。セッションがリセットされたため、再度ログインが必要です。",
         fw_login: "ログインへ",
         fw_rebooting: "スイッチを再起動中...",
-        fw_timeout: "150 秒経ってもスイッチが復帰しません。電源 / シリアルコンソールを確認してください"
+        fw_timeout: "150 秒経ってもスイッチが復帰しません。電源 / シリアルコンソールを確認してください",
+        fw_toosmall: "フラッシュサイズが1MB未満の場合、HTTP経由の更新はサポートされていません"
     },
     zh: {
         nav_dash: "仪表盘",
@@ -1079,7 +1081,8 @@ var LANG = {
         fw_done: "交换机已校验镜像并以新镜像重启。会话已重置，需要重新登录。",
         fw_login: "前往登录",
         fw_rebooting: "交换机正在重启...",
-        fw_timeout: "150 秒后交换机仍未恢复: 请检查电源 / 串口控制台"
+        fw_timeout: "150 秒后交换机仍未恢复: 请检查电源 / 串口控制台",
+        fw_toosmall: "闪存容量小于 1MB 时，不支持通过 HTTP 更新"
     },
     es: {
         nav_dash: "Panel",
@@ -1467,7 +1470,8 @@ var LANG = {
         sy_ntpint_err: "El intervalo de consulta debe ser 1-1440",
         sy_time_note: "El switch no tiene reloj con batería: la hora se pierde en cada arranque y se vuelve a fijar desde el servidor NTP cuando la red está lista. Guarda en flash para conservar los ajustes.",
         cw_longline: "La línea {n} mide {m} bytes: el switch solo puede ejecutar líneas de hasta 126 bytes y la saltaría al arrancar, así que se rechaza la escritura. Acórtala primero.",
-        fw_other: "Esta imagen no se compiló para este switch ({m}): los pines de SFP, LEDs y botones pueden no coincidir. Súbela solo si estás seguro."
+        fw_other: "Esta imagen no se compiló para este switch ({m}): los pines de SFP, LEDs y botones pueden no coincidir. Súbela solo si estás seguro.",
+        fw_toosmall: "Las actualizaciones a través de HTTP no son compatibles con tamaños de memoria flash inferiores a 1 MB"
     },
     fr: {
         nav_dash: "Tableau de bord",
@@ -1477,6 +1481,7 @@ var LANG = {
         nav_vlan: "LANs virtuels",
         nav_l2: "Table MAC",
         nav_mirror: "Mise en mirroir",
+        nav_isolate: "Isolation",
         nav_lag: "Aggrégation",
         nav_eee: "Energie",
         nav_bw: "Bande passante",
@@ -1616,6 +1621,25 @@ var LANG = {
         lldp_title: "Protocole de découverte de la couche de liason (LLDP)",
         lldp_portname: "Nom",
         lldp_enable: "Envoi de trames",
+        stp_pcs: "Coût du chemin",
+        stp_pcs_long: "Long (32 bit)",
+        stp_pcs_short: "Court (16 bit)",
+        stp_bh: "BPDUs avec STP désactivé",
+        stp_bh_flood: "Saturer",
+        stp_bh_filter: "Filtrer",
+        stp_r4: "Archiver",
+        stp_times: "Age maximum / Délay de renvoi",
+        stp_proto: "Protocole",
+        stp_nolink: "pas de lien",
+        stp_lasttc: "dernier",
+        stp_mcheck: "Tester",
+        stp_mcheck_t: "Renvoyer RST BPDUs pour savoir si le voisinage requiert toujours 802.1D",
+        stp_cnt: "Compteurs",
+        stp_crx: "BPDUs reçus",
+        stp_ctx: "BPDUs envoyés",
+        stp_ctrx: "TC reçus",
+        stp_cttx: "TC envoyés",
+        stp_cage: "Dernier BPDU [s]",   
         st_title: "Statiqtique du port",
         st_h: "cumul depuis le démarrage",
         st_txg: "TX OK",
@@ -1640,15 +1664,19 @@ var LANG = {
         v_mgmt_none: "détagué",
         v_editor: "Editeur de VLAN",
         v_optional: "optionel",
-        v_setmgmt: "Mette en VLAN de management",
+        v_setmgmt_q: "Positionner {n} comme ID de management?",
         v_setmgmt_t: "Mettre celui-ci en VLAN de management",
         v_member: "Membre",
         v_pvid: "PVID",
+        v_add: "Ajouter un nouveau VLAN",
+        v_mgmt_c: "ATTENTION: Vous devez pouvoir accéder à ce VLAN pour gérer le commutateur.",
         v_legend: "U = Membre détagué (UnTagged), T = membre tagué (Tagged), - = non membre. PVID (Port VLan ID) assigne ce VLAN au trafic entrant non tagué.",
         v_accept: "Accepté",
         v_ing_all: "Tous",
         v_ing_apply: "Appliquer les filtes",
         v_del_t: "Supprimer le VLAN",
+        v_rename: "Renommer",
+        v_rename_t: "Renommer le VLAN",
         v_del_q: "Supprimer le VLAN {n}?",
         v_del_d: "Les ports conservent leur PVID tant qu'ils ne sont pas réassignés.",
         v_vid_err: "Entrez un identifiant VLAN (1-4094)",
@@ -1658,7 +1686,9 @@ var LANG = {
         v_nomember: "Selectionnez au moins un port membre (ou supprimez le VLAN)",
         v_vid_first: "Entrez un identifiant VLAN d'abord",
         v_mgmt_q: "Mettre ce VLAN {n} en tant que VLAN de management?",
+        v_vid_dup: "Cet ID de VLAN existe déjà",
         v_mgmt_d: "Ce commutateur commencera par taguer son propre trafic avec ce VLAN. Si le port avec lequel vous êtes connecté ne le permet pas, cette page deviendra inaccessible et les paramètres ne pourront plus être changés que via la console.",
+        v_mgmt_tt: "Le VLAN de management VLAN ne peut pas être supprimé, vous devez d’abord assigner un autre VLAN de management.",
         l2_title: "Table des adresses MAC",
         l2_filter: "filtre...",
         l2_flush: "Effacer les entrées apprises",
@@ -1684,6 +1714,18 @@ var LANG = {
         iso_legend: "La cellule du port lui-même est toujours autorisée. Une port de couleur rouge indique que celui-ci n'est que partiellement ouvert.",
         lag_hash: "Hachage:",
         lag_note: "Un groupe d'agrégation de Lien (LAG) nécessite au moins un membre pour être sauvegardé dans la configuration de démarrage; Utiliser un groupe vide fait office de remise à zero.",
+        lacp_heading: "LACP (802.3ad)",
+        lag_mode: "Mode",
+        lag_static: "Statique",
+        lacp_neg: "en négociation",
+        lacp_agg: "agrégation",
+        lacp_members: "membres actifs",
+        lacp_hint: "sélectionnez les ports candidats et Appliquez pour débuter la négotiation",
+        lacp_actor: "Acteur",
+        lacp_partner: "Partenaire",
+        lacp_rxstate: "RX état",
+        lacp_rx: "LACPDUs reçus",
+        lacp_psys: "Système partenaire",
         lag_clear_q: "Effacer l'agrégation {n}?",
         lag_clear_d: "Tous les ports membres vont redevenir normaux.",
         e_title: "Gestion énergétique des ports",
@@ -1817,7 +1859,8 @@ var LANG = {
         fw_done: "Le commutateur a vérifié l'image et vient de redémarrer. La session a été remise à zero, vous devez vous reconnecter.",
         fw_login: "Vers l'écran de connection",
         fw_rebooting: "Le commutateur redémarre...",
-        fw_timeout: "Le commutateur n'est plus joignable depuis 150 s: verifiez l'alimentation ou utilisez la console série"
+        fw_timeout: "Le commutateur n'est plus joignable depuis 150 s: verifiez l'alimentation ou utilisez la console série",
+        fw_toosmall: "Les mises à jour via HTTP ne sont pas prises en charge pour les mémoires flash de moins de 1 Mo"
     },
     de: {
         nav_dash: "Übersicht",
@@ -2205,7 +2248,8 @@ var LANG = {
         fw_done: "Der Switch hat das Image geprüft und damit neu gestartet. Die Sitzung wurde zurückgesetzt, du wirst erneut zur Anmeldung aufgefordert.",
         fw_login: "Zur Anmeldung",
         fw_rebooting: "Switch startet neu...",
-        fw_timeout: "Der Switch ist nach 150 s nicht zurück: Stromversorgung / serielle Konsole prüfen"
+        fw_timeout: "Der Switch ist nach 150 s nicht zurück: Stromversorgung / serielle Konsole prüfen",
+        fw_toosmall: "Updates über HTTP werden bei Flash-Speichergrößen unter 1 MB nicht unterstützt"
     }
 };
 var rtlLang = (function() {
@@ -2990,15 +3034,15 @@ var SFPRATES = [
     ["1g", "1G"],
     ["100m", "100M"]
 ];
-var ADVSEL = {
-    63: "auto",
-    31: "auto",
-    32: "2g5",
-    16: "1g",
-    8: "100m full",
-    4: "100m half",
-    2: "10m full",
-    1: "10m half"
+
+// Map adv strings to dropdown values for forced speed detection
+var SPEED_MAP = {
+    "2.5G": "2g5",
+    "1G": "1g",
+    "100M-FD": "100m full",
+    "100M-HD": "100m half",
+    "10M-FD": "10m full",
+    "10M-HD": "10m half"
 };
 
 function speedLabel(s) {
@@ -3073,7 +3117,7 @@ function portsStatus() {
         if (mc) mc.textContent = parseInt(p.macs, 16) & 0x1fff;
         if (el) el.innerHTML = linkBadge(p);
         var sel = $("pspd" + i),
-            v = p.isSFP ? 0 : ADVSEL[parseInt(p.adv, 2)];
+            v = p.isSFP ? 0 : (p.adv && p.adv.length === 1 ? SPEED_MAP[p.adv[0]] : "auto");
         if (sel && v && document.activeElement !== sel) sel.value = v;
     });
 }
@@ -3946,6 +3990,10 @@ function validVlanName(n) {
 
 function addVlan() {
     var vid = parseInt($("nvlid").value, 10);
+    if (!(vid >= 1 && vid <= 4094)) {
+        toast(t("v_vid_err"), "err");
+        return;
+    }
     for (const r of $("vtable").tBodies[0].rows) {
         if (r.firstChild.firstChild.dataset.id == vid) {
             toast(t("v_vid_dup"), "err");
@@ -4611,8 +4659,8 @@ function bwLoad() {
 /* The bw command takes kbit/s and converts to 16-kbit register steps itself. */
 function bwHex(mbit) {
     var kbit = Math.round(mbit * 1000);
-    if (kbit < 16 || kbit > 10000000) return null;
-    var x = kbit.toString(16);
+    if (!(kbit >= 16 && kbit <= 10000000)) return null;
+    var x = kbit.toString(16).padStart(4, "0");
     return x.length % 2 ? "0" + x : x;
 }
 
@@ -5080,7 +5128,7 @@ function mergeConf(base, texts) {
             line = line.trim().replace(/\s+/g, " ");
             if (!line) return;
             var m;
-            if ((m = line.match(/^vlan (\d{1,4}) d$/))) {
+            if ((m = line.match(/^vlan (?!1 )(\d{1,4}) d$/))) {
                 drop(new RegExp("^vlan " + m[1] + "( |$)"));
                 return;
             }
@@ -5469,7 +5517,17 @@ function fwSettle(st, knownGood) {
     }
     setTimeout(probe, 3000);
 }
-tabHooks.fw = {};
+function fwCheck() {
+    if(!S.info.flash_size.trim().match(/^\d+\s*MB$/i)) {
+        $("fwinfo").innerHTML = '<span style="color:var(--bad)">\u2715 ' + t("fw_toosmall") + "</span>";
+        $("fwfile").disabled = true;
+    }
+}
+tabHooks.fw = {
+    enter: function() {
+        pollInfo().then(fwCheck).catch(function() {});
+    },
+};
 
 window.addEventListener("hashchange", function() {
     var id = location.hash.slice(1);
