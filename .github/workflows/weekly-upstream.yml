@@ -31,7 +31,7 @@ env:
   # are applied on top of the original until it contains them (git cherry
   # compares the changes, so nothing has to be removed here after a merge,
   # unless the original took the change in a different form).
-  PATCH_BRANCHES: rx-wedge-lite config-backup cfg-nopass web-reasons
+  PATCH_BRANCHES: rx-wedge-lite config-backup cfg-nopass web-reasons rtl8221b-no-sds-reset
 
 jobs:
   sync-main:
