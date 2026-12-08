@@ -4,6 +4,25 @@ Was sich in den Firmware-Builds dieses Forks geändert hat, das Neueste zuoberst
 
 Die Images selbst gibt es unter [Releases](https://github.com/brunoz78/RTLPlayground/releases).
 
+## Firmware vom 08.12.2026
+
+### Wichtig für deine Switches
+
+- **215AS Port 5: der Fix ist jetzt im Original.** Der SerDes-Reset des RTL8221B ist entfernt, und Switch-Chips der N-Variante drehen die Empfangsleitung von SDS 0 wieder korrekt um ([#1100](https://github.com/RTLPlayground/firmware/issues/1100), behebt [#1088](https://github.com/RTLPlayground/firmware/issues/1088)). Der eigene Patch `rtl8221b-no-sds-reset` (von dir) fällt dadurch weg, die Version endet jetzt auf `-p4`.
+  - Wer vom Build vom 04.12. kommt: nichts zu beachten, dort fehlte der Reset schon.
+  - Wer den 215AS mit einem Build mit Reset betreibt (Original ab dem 01.12. ohne den eigenen Patch): nach dem Update **einmal stromlos machen**, sonst bleibt Port 5 ohne Daten.
+
+### Neue Geräte
+
+- FOXNEO FNS-1200 ([#1090](https://github.com/RTLPlayground/firmware/issues/1090))
+- XikeStor SKS3200-4E2X als eigenes Gerät ([#1097](https://github.com/RTLPlayground/firmware/issues/1097))
+- Flash-Chip Winbond W25Q16BV wird erkannt ([#1098](https://github.com/RTLPlayground/firmware/issues/1098))
+
+### Sonstiges
+
+- Doku: die Seite zur Platine 2M-PCB43-V2.1 verweist auf die allgemeine Installationsanleitung ([#1078](https://github.com/RTLPlayground/firmware/issues/1078))
+- Doku: Seite zur Platine PCB-SWTG118AS-V1.0-11430 ergänzt ([#1093](https://github.com/RTLPlayground/firmware/issues/1093))
+
 ## Firmware vom 04.12.2026
 
 ### Wichtig für deine Switches
