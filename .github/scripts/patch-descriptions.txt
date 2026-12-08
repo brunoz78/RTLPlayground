@@ -4,4 +4,3 @@ rx-wedge-lite	Fix gegen das Hängenbleiben der Verwaltung (Weboberfläche, Ping)
 config-backup	Konfiguration als Datei sichern und wiederherstellen (Systemseite)
 cfg-nopass	Admin-Passwort erscheint nicht mehr in Startkonfiguration, Sicherung und Befehlsprotokoll
 web-reasons	klare Fehlergründe beim Firmware-Upload und bei beendeter Sitzung
-rtl8221b-no-sds-reset	Port 5 des ZX-SWTGW215AS (RTL8221B) überträgt wieder Daten: ohne den neuen SerDes-Reset aus #1067 (Issue RTLPlayground/firmware#1088)
