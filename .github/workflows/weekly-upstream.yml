@@ -49,6 +49,7 @@ jobs:
     outputs:
       upstream_sha: ${{ steps.s.outputs.upstream_sha }}
       last_sha: ${{ steps.s.outputs.last_sha }}
+      last_date: ${{ steps.s.outputs.last_date }}
       changed: ${{ steps.s.outputs.changed }}
     steps:
       - id: s
@@ -61,6 +62,8 @@ jobs:
           tag=$(gh release list -R "$GITHUB_REPOSITORY" --limit 20 --exclude-drafts \
                   --json tagName --jq '[.[].tagName | select(startswith("fw-"))][0] // ""')
           last=${tag##*-} # Tag-Muster fw-JJJJMMTT-HHMM-<sha7>
+          d=${tag#fw-}; d=${d%%-*}
+          last_date=${d:+${d:6:2}.${d:4:2}.${d:0:4}}
           changed=false
           if [ -z "$tag" ] || [ "${up:0:7}" != "$last" ] || [ "$FORCE" = "true" ]; then
             changed=true
@@ -69,6 +72,7 @@ jobs:
           {
             echo "upstream_sha=$up"
             echo "last_sha=$last"
+            echo "last_date=$last_date"
             echo "changed=$changed"
           } >> "$GITHUB_OUTPUT"
 
@@ -84,6 +88,7 @@ jobs:
     env:
       UP: ${{ needs.check.outputs.upstream_sha }}
       LAST: ${{ needs.check.outputs.last_sha }}
+      LAST_DATE: ${{ needs.check.outputs.last_date }}
     steps:
       - name: Abhängigkeiten installieren
         run: |
@@ -159,12 +164,12 @@ jobs:
         run: |
           base="https://github.com/$UPSTREAM/commit"
           if [ -n "$LAST" ] && git cat-file -e "$LAST^{commit}" 2>/dev/null; then
-            range="$LAST..$UP"; title="Neue Änderungen im Original seit \`$LAST\`"
+            range="$LAST..$UP"; title="Neu seit dem Build vom $LAST_DATE"
           else
             range="-20 $UP"; title="Letzte Änderungen im Original"
           fi
           {
-            echo "Automatischer Build aus dem Original-Stand [\`${UP:0:7}\`]($base/$UP)."
+            echo "Automatischer Build aus dem [Stand des Originals vom $(git log -1 --format=%cd --date=format:%d.%m.%Y "$UP")]($base/$UP)."
             if [ -s applied.txt ]; then
               echo
               echo "Zusätzlich enthalten – eigene Änderungen, die im Original noch fehlen:"
@@ -180,7 +185,7 @@ jobs:
             echo
             echo "## $title"
             echo
-            log=$(git log --no-merges --format="- %s ([\`%h\`]($base/%H))" $range)
+            log=$(git log --no-merges --format="- %s" $range)
             echo "${log:-Keine – Neubau wegen eigener Änderungen (siehe oben).}"
             if [ "${range%%..*}" = "$LAST" ]; then
               cl=$(git diff "$LAST" "$UP" -- CHANGELOG.md | { grep '^+[^+]' || true; } | sed 's/^+//')
@@ -191,6 +196,8 @@ jobs:
                 echo "$cl"
               fi
             fi
+            echo
+            echo "Alle früheren Änderungen: [CHANGELOG-de.md](https://github.com/$GITHUB_REPOSITORY/blob/main/CHANGELOG-de.md)"
             echo
             echo "## Übersetzung"
             echo
@@ -236,5 +243,5 @@ jobs:
           tag="fw-$(date -u +%Y%m%d-%H%M)-${UP:0:7}"
           gh release create "$tag" dist/*.bin dist/SHA256SUMS.txt \
             -R "$GITHUB_REPOSITORY" --target main --latest \
-            --title "Firmware $(date -u +%d.%m.%Y) (${UP:0:7})" \
+            --title "Firmware $(date -u +%d.%m.%Y)" \
             --notes-file dist/RELEASE_NOTES.md
