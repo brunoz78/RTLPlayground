@@ -4,6 +4,26 @@ Was sich in den Firmware-Builds dieses Forks geändert hat, das Neueste zuoberst
 
 Die Images selbst gibt es unter [Releases](https://github.com/brunoz78/RTLPlayground/releases).
 
+## Firmware vom 11.12.2026
+
+### Wichtig für deine Switches
+
+- **Code der internen Ports aufgeräumt:** Die MDI-Einstellung der eingebauten Ports war doppelt vorhanden, eine Kopie wurde entfernt ([#1105](https://github.com/RTLPlayground/firmware/issues/1105)). Das Verhalten sollte gleich bleiben. Falls nach dem Update ein Kupfer-Port keinen Link mehr bekommt, bitte melden.
+
+### Weboberfläche und Netzwerk
+
+- Französische Übersetzung korrigiert und erweitert ([#1106](https://github.com/RTLPlayground/firmware/issues/1106), [#1115](https://github.com/RTLPlayground/firmware/issues/1115)). Die deutsche Oberfläche ist davon nicht betroffen.
+
+### Neue Geräte
+
+- Horaco ZX-AFGW-SWTG218ANS-150 (Platine PCB-AFG-SWTG118ANS-V1.2-17459) ([#924](https://github.com/RTLPlayground/firmware/issues/924))
+- YuLinca 2G09110GSMN ([#1110](https://github.com/RTLPlayground/firmware/issues/1110))
+- Platine PCB-SWTG115AS-V1.0-11639 ([#1064](https://github.com/RTLPlayground/firmware/issues/1064))
+
+### Sonstiges
+
+- Dokumentation: Die Geräteseiten verweisen jetzt auf eine gemeinsame Installationsanleitung ([#1099](https://github.com/RTLPlayground/firmware/issues/1099)).
+
 ## Firmware vom 08.12.2026
 
 ### Wichtig für deine Switches
