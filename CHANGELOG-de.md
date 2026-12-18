@@ -4,6 +4,28 @@ Was sich in den Firmware-Builds dieses Forks geändert hat, das Neueste zuoberst
 
 Die Images selbst gibt es unter [Releases](https://github.com/brunoz78/RTLPlayground/releases).
 
+## Firmware vom 18.12.2026
+
+### Wichtig für deine Switches
+
+- **KP-9000 (RTL8224):** Die Korrektur für das vertauschte Datenpaar zwischen Hauptchip und dem RTL8224-Portchip wird jetzt erst gesetzt, wenn der RTL8224 erkannt ist, und nur noch bei der N-Chip-Variante ([#1104](https://github.com/RTLPlayground/firmware/issues/1104)). Die Wirkung bleibt gleich, nur der Zeitpunkt ändert sich. **Nach dem Update kurz prüfen, ob alle 2,5G-Ports Link haben, auch nach Strom aus/ein.**
+
+### Weboberfläche und Netzwerk
+
+- Französische Übersetzung erweitert ([#1135](https://github.com/RTLPlayground/firmware/issues/1135)). Die deutsche Oberfläche ist davon nicht betroffen.
+
+### Neue Geräte
+
+- Mercusys MS108GS-M2 (Platine 2030501262), mit Ansteuerung der Port-LEDs ([#1113](https://github.com/RTLPlayground/firmware/issues/1113))
+- Sodola SGT0108S ([#963](https://github.com/RTLPlayground/firmware/issues/963))
+- AMPCOM WAMJHJ-8125MNG ([#1117](https://github.com/RTLPlayground/firmware/issues/1117))
+- MokerLink 2G05110GS ([#1124](https://github.com/RTLPlayground/firmware/issues/1124))
+
+### Sonstiges
+
+- Regeln für die Mitarbeit mit KI-Werkzeugen im Original (AGENTS.md, [#1125](https://github.com/RTLPlayground/firmware/issues/1125))
+- Tabelle der unterstützten Geräte aufgeräumt ([#1122](https://github.com/RTLPlayground/firmware/issues/1122))
+
 ## Firmware vom 11.12.2026
 
 ### Wichtig für deine Switches
