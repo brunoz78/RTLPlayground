@@ -76,6 +76,25 @@ jobs:
             echo "changed=$changed"
           } >> "$GITHUB_OUTPUT"
 
+      # Sicherung: Der Umbau der Befehlszeile (CLI v2, PR 1029 im Original) ändert
+      # das Format der Startkonfiguration und die Port-Befehle (on/off -> up/down).
+      # Sobald er im Original steckt, wird nichts gebaut und nichts veröffentlicht,
+      # auch nicht mit "force". Diesen Schritt erst entfernen, wenn die eigenen
+      # Änderungen (PATCH_BRANCHES) und die Home-Assistant-Integration angepasst sind.
+      - name: Sicherung gegen CLI v2
+        if: steps.s.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UP: ${{ steps.s.outputs.upstream_sha }}
+        run: |
+          merged=$(gh api "repos/$UPSTREAM/pulls/1029" --jq .merged)
+          tree=$(gh api "repos/$UPSTREAM/git/trees/$UP" --jq '.tree[].path')
+          if [ "$merged" != "false" ] || grep -qx cli <<< "$tree"; then
+            echo "::error title=CLI v2 im Original::Das Original enthält jetzt CLI v2 (PR 1029). Build angehalten, es wurde nichts veröffentlicht. Zuerst eigene Änderungen und Home-Assistant-Integration anpassen."
+            exit 1
+          fi
+          echo "CLI v2 ist im Original noch nicht enthalten."
+
   build:
     needs: check
     if: needs.check.outputs.changed == 'true'
