@@ -68,6 +68,7 @@ static uint8_t pattern(uint32_t addr)
 
 volatile uint8_t sfr_data[4];
 volatile uint32_t ticks;
+uint32_t second_counter;
 uint8_t cmd_capture;
 uint8_t err_status;
 const uint8_t * const hex = (const uint8_t *)"0123456789abcdef";
@@ -154,8 +155,6 @@ static uint16_t udp_datalen;
 void udp_callbacks(void) { udp_calls++; udp_datalen = uip_datalen(); }
 void tcpip_output(void) { }
 void get_random_32(void) { }
-static uint32_t fake_now;
-void read_reg_timer(uint32_t *tmr) { *tmr = fake_now; }
 
 /* uip-conf.h asks uIP not to define the packet buffer: on the switch it lives
  * at a fixed XDATA address, so the bench provides the storage itself. */
@@ -652,6 +651,52 @@ static void scenario_oversized_data_offset(void)
 	drain(MSS_FULL);
 	CHECK(first_body_mismatch() == -1,
 	      "oversized data offset: a normal request after it still serves the file");
+}
+
+/* A data segment claiming a 16-byte TCP header (data offset 4), shorter than
+ * the 20-byte base header. Unguarded, its payload length comes out 4 bytes
+ * longer than the segment, and rcv_nxt acknowledges bytes never sent. Guarded,
+ * the segment is dropped and the connection keeps working. */
+static void scenario_short_data_offset(void)
+{
+	uint32_t rcv_nxt;
+
+	session_start(MSS_FULL);
+	rcv_nxt = rd32(uip_conns[0].rcv_nxt);
+	put_tcp(TCP_ACK | TCP_PSH, 4 /* 16-byte header */, NULL, 0, cli_seq, 44);
+	memcpy(&uip_buf[UIP_LLH_LEN + 40], "abcd", 4);
+	uip_len = 44;
+	uip_input();
+	CHECK(uip_len == 0 && rd32(uip_conns[0].rcv_nxt) == rcv_nxt,
+	      "short data offset: the segment is dropped, rcv_nxt does not move");
+
+	stream_len = 0;
+	request_file(MSS_FULL);
+	drain(MSS_FULL);
+	CHECK(first_body_mismatch() == -1,
+	      "short data offset: a normal request after it still serves the file");
+}
+
+/* A 44-byte SYN claiming a 60-byte TCP header. Unguarded, the option walk
+ * reads 16 bytes past the segment, left there by an earlier frame, and takes
+ * an MSS from them. Guarded, the SYN is dropped and no connection is opened. */
+static void scenario_syn_oversized_data_offset(void)
+{
+	static const uint8_t noops[4] = { 0x01, 0x01, 0x01, 0x01 };
+	static const uint8_t stale_mss[4] = { 0x02, 0x04, 0x00, 0x40 };
+
+	uip_init();
+	httpd_init();
+	cli_window = MSS_FULL;
+	cli_rcv_nxt = 0;
+	put_tcp(TCP_SYN, 15 /* 60-byte header */, noops, sizeof(noops), 1000, 44);
+	memcpy(&uip_buf[UIP_LLH_LEN + 44], stale_mss, sizeof(stale_mss));
+	uip_len = 44;
+	uip_input();
+	CHECK(uip_len == 0 && uip_conns[0].tcpstateflags == UIP_CLOSED,
+	      "SYN with an oversized data offset: dropped, no connection opened");
+	CHECK(uip_conns[0].mss != 0x40,
+	      "SYN with an oversized data offset: no MSS is taken from past the segment");
 }
 
 /* A SYN advertising MSS 0 (option 02 04 00 00). uip_send clamps to conn->mss,
@@ -1223,7 +1268,7 @@ static void fill_sessions(void)
 	static const char *const ids[4] = { "0123456789ab", "aaaaaaaaaaaa", "bbbbbbbbbbbb", "cccccccccccc" };
 	static const uint32_t used[4] = { 50, 10, 60, 70 };
 
-	fake_now = 100;
+	second_counter = 100;
 	for (int i = 0; i < 4; i++) {
 		strcpy(session_id + i * ID_STRIDE, ids[i]);
 		last_session_use[i] = used[i];
@@ -1257,7 +1302,7 @@ static void scenario_login_with_valid_cookie_reuses_its_slot(void)
 	      "login with a valid cookie: its own slot gets the new id");
 	CHECK(others_kept(1, 2, 3),
 	      "login with a valid cookie: nobody else is pushed out");
-	fake_now = 0;
+	second_counter = 0;
 }
 
 static void scenario_login_without_cookie_replaces_least_recently_used(void)
@@ -1278,7 +1323,7 @@ static void scenario_login_without_cookie_replaces_least_recently_used(void)
 	      "login without a cookie: the least recently used slot is taken");
 	CHECK(others_kept(0, 2, 3),
 	      "login without a cookie: the other three stay");
-	fake_now = 0;
+	second_counter = 0;
 }
 
 static int cookie_opens(const char *cookie, const char *stored)
@@ -1288,7 +1333,7 @@ static int cookie_opens(const char *cookie, const char *stored)
 	snprintf(get, sizeof(get), "GET " PROTECTED_FILE_NAME " HTTP/1.1\r\nHost: sw\r\n%s\r\n", cookie);
 	session_start(MSS_FULL);
 	strcpy(session_id, stored);
-	last_session_use[0] = fake_now;
+	last_session_use[0] = second_counter;
 	client_send(TCP_ACK | TCP_PSH, get, (int)strlen(get));
 	return stream_contains("HTTP/1.1 200 OK\r\n") && !stream_contains("Location: login.html\r\n");
 }
@@ -1325,14 +1370,14 @@ static void scenario_session_cookie_must_match(void)
 	      "session: no cookie at all is refused");
 
 	session_timeout = 200;
-	fake_now = 1000;
+	second_counter = 1000;
 	session_start(MSS_FULL);
 	strcpy(session_id, "0123456789ab");
 	last_session_use[0] = 0;
 	client_send(TCP_ACK | TCP_PSH, get, (int)strlen(get));
 	CHECK(stream_contains("Location: login.html\r\n"),
 	      "session: an id that has not been used for longer than the timeout is refused");
-	fake_now = 0;
+	second_counter = 0;
 
 	login_session_start();
 	client_send(TCP_ACK | TCP_PSH, post, (int)strlen(post));
@@ -1371,7 +1416,7 @@ static void scenario_post_path_without_separator(void)
 
 	session_start(MSS_FULL);
 	strcpy(session_id, "0123456789ab");
-	last_session_use[0] = fake_now;
+	last_session_use[0] = second_counter;
 	exec_calls = 0;
 	client_send(TCP_ACK | TCP_PSH, logged_in, (int)strlen(logged_in));
 	CHECK(exec_calls == 1,
@@ -1379,7 +1424,7 @@ static void scenario_post_path_without_separator(void)
 
 	session_start(MSS_FULL);
 	strcpy(session_id, "0123456789ab");
-	last_session_use[0] = fake_now;
+	last_session_use[0] = second_counter;
 	client_send(TCP_ACK | TCP_PSH, bare, (int)strlen(bare));
 	CHECK(exec_calls == 1,
 	      "POST path without separator: headers of the previous request do not authenticate it");
@@ -1741,6 +1786,8 @@ int main(int argc, char **argv)
 	scenario_bad_l4_checksum();
 	scenario_malformed_tcp_options();
 	scenario_oversized_data_offset();
+	scenario_short_data_offset();
+	scenario_syn_oversized_data_offset();
 	scenario_mss_zero();
 	scenario_urg_inline();
 	scenario_urg_get();
