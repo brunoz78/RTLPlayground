@@ -4,6 +4,33 @@ Was sich in den Firmware-Builds dieses Forks geändert hat, das Neueste zuoberst
 
 Die Images selbst gibt es unter [Releases](https://github.com/brunoz78/RTLPlayground/releases).
 
+## Firmware vom 25.12.2026
+
+### Wichtig für deine Switches
+
+- **Schutz vor fehlerhaften Netzwerkpaketen:** TCP-Pakete mit falscher Längenangabe werden jetzt in jedem Fall verworfen, auch beim Verbindungsaufbau. Bisher konnte der Switch dabei über das Paketende hinaus lesen ([#1036](https://github.com/RTLPlayground/firmware/issues/1036)).
+- **Laufzeit und Sekundenzähler:** Der Switch zählt die Sekunden jetzt selbst statt über ein Register im Chip ([#1084](https://github.com/RTLPlayground/firmware/issues/1084)). Darauf stützen sich die angezeigte Laufzeit, die Uhrzeit per NTP, das Ablaufen der Anmeldung und die Taste am Gerät. Ein leerer SFP-Anschluss, der bisher nur für den Zähler in Betrieb blieb, wird jetzt ganz abgeschaltet. **Nach dem Update kurz prüfen, ob die Laufzeit hochzählt und die SFP-Ports Link haben.**
+
+### Weboberfläche und Netzwerk
+
+- Die Seite mit den MAC-Adressen bleibt nicht mehr leer, nachdem ein Gerät eine Multicast-Gruppe verlassen hat ([#908](https://github.com/RTLPlayground/firmware/issues/908))
+- Die Anmeldung klappt auch mit Programmen, die beim Senden den Zeichensatz mitgeben ([#1035](https://github.com/RTLPlayground/firmware/issues/1035))
+- Vorbereitung für künftige Funktionen: Die Firmware kann prüfen, ob ein Empfänger im Netz schon bekannt ist, bevor sie ein Paket sendet ([#1114](https://github.com/RTLPlayground/firmware/issues/1114)). Am Verhalten ändert sich nichts.
+
+### Neue Geräte
+
+- KuWfi 8-Port 2,5G PoE (Platine HG0801XG-V1.1) ([#1107](https://github.com/RTLPlayground/firmware/issues/1107))
+- MokerLink 2G04210GSMX (Platine S600P-4G-1XTG-1SX) ([#1138](https://github.com/RTLPlayground/firmware/issues/1138))
+- Lianguo LG-SG13P-2.5G, Switch für die Unterputzdose ([#1061](https://github.com/RTLPlayground/firmware/issues/1061))
+- Netcore GS9 mit Platine PB-2122 ([#1157](https://github.com/RTLPlayground/firmware/issues/1157))
+- Davuaz Da-K6402W (Platine PCB-K0402W-V3.0) ([#1160](https://github.com/RTLPlayground/firmware/issues/1160))
+
+### Sonstiges
+
+- SFP+-Modul wird auf der Platine PCB-AFG-SWTG118ANS-V1.2-17459 richtig erkannt ([#1150](https://github.com/RTLPlayground/firmware/issues/1150))
+- Unterstützung für Flash-Chips bis 16 MB ([#1149](https://github.com/RTLPlayground/firmware/issues/1149))
+- Seltener Fehler beim Bauen des Compilers behoben ([#1155](https://github.com/RTLPlayground/firmware/issues/1155))
+
 ## Firmware vom 18.12.2026
 
 ### Wichtig für deine Switches
