@@ -5108,7 +5108,7 @@ $("cfgbackup").addEventListener("click", function() {
             a.remove()
         }, 1000);
         // Firmware that hides the password leaves it out; older firmware does not
-        if (/^[ \t]*passwd[ \t]/m.test(x)) toast(t("sy_backup_pw"), "err");
+        if (/^[ \t]*(passwd|system[ \t]+password)[ \t]/m.test(x)) toast(t("sy_backup_pw"), "err");
     }).catch(function(e) {
         toast(e.message || String(e), "err")
     });
