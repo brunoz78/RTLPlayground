@@ -1510,26 +1510,26 @@ static void scenario_split_method_names(void)
 	CHECK(post_ok, "split POST method: every split inside POST completes login");
 }
 
-static void scenario_config_upload(void)
+/* Saves conf and expects the text expected in flash. An upload without the
+ * password gets the running one put back (cfgpass.c): the web interface never
+ * sees it, saving keeps it. */
+static void config_upload(const char *name, const char *conf, const char *expected)
 {
-	/* The upload carries no "passwd" line, so the running password is put
-	 * first (cfgpass.c): the web interface never sees it, saving keeps it. */
-	static const char expected[] = "passwd 1234\nhostname upload-test\nip 10.0.0.1\n";
-	static const char body[] =
+	char body[512], request[768], label[160];
+	int request_len, first_bad_response = -1, first_bad_flash = -1;
+
+	snprintf(body, sizeof(body),
 		"--upload-boundary\r\n"
 		"Content-Disposition: form-data; name=\"file\"; filename=\"config.txt\"\r\n"
 		"Content-Type: text/plain\r\n\r\n"
-		"hostname upload-test\nip 10.0.0.1\n"
-		"\r\n--upload-boundary--\r\n";
-	char request[768];
-	int request_len, first_bad_response = -1, first_bad_flash = -1;
-
+		"%s"
+		"\r\n--upload-boundary--\r\n", conf);
 	request_len = snprintf(request, sizeof(request),
 		"POST /config HTTP/1.1\r\n"
 		"Host: sw\r\n"
 		"Cookie: session=0123456789ab\r\n"
 		"Content-Type: multipart/form-data; boundary=upload-boundary\r\n"
-		"Content-Length: %zu\r\n\r\n%s", sizeof(body) - 1, body);
+		"Content-Length: %zu\r\n\r\n%s", strlen(body), body);
 	if (request_len < 0 || request_len >= (int)sizeof(request)) {
 		CHECK(0, "multipart/config: test request fits the client buffer");
 		return;
@@ -1552,18 +1552,35 @@ static void scenario_config_upload(void)
 			first_bad_response = split;
 		if ((config_erases != 1 || config_writes != 1
 		     || config_erase_addr != CONFIG_START || config_write_addr != CONFIG_START
-		     || written_config_len != sizeof(expected)
-		     || memcmp(written_config, expected, sizeof(expected))) && first_bad_flash < 0)
+		     || written_config_len != strlen(expected) + 1
+		     || memcmp(written_config, expected, strlen(expected) + 1)) && first_bad_flash < 0)
 			first_bad_flash = split;
 	}
 	if (first_bad_response >= 0)
 		printf("      multipart/config: first rejected request split at byte %d\n", first_bad_response);
 	if (first_bad_flash >= 0)
 		printf("      multipart/config: first incorrect flash write at split %d\n", first_bad_flash);
-	CHECK(first_bad_response < 0,
-	      "multipart/config: complete request and every two-event split return 200");
-	CHECK(first_bad_flash < 0,
-	      "multipart/config: every split writes the exact configuration and NUL to its sector");
+	snprintf(label, sizeof(label),
+		 "multipart/config, %s: complete request and every two-event split return 200", name);
+	CHECK(first_bad_response < 0, label);
+	snprintf(label, sizeof(label),
+		 "multipart/config, %s: every split writes the exact configuration and NUL to its sector", name);
+	CHECK(first_bad_flash < 0, label);
+}
+
+static void scenario_config_upload(void)
+{
+	config_upload("old format", "hostname upload-test\nip 10.0.0.1\n",
+		      "passwd 1234\nhostname upload-test\nip 10.0.0.1\n");
+	/* '#' has to stay the first character, or it is read as an old one */
+	config_upload("new format", "#v2\nsystem hostname set upload-test\n",
+		      "#v2\nsystem password 1234\nsystem hostname set upload-test\n");
+	config_upload("only the version", "#v2", "#v2\nsystem password 1234");
+	config_upload("own password", "#v2\nsystem  password abc\n",
+		      "#v2\nsystem  password abc\n");
+	/* not a command of the new format, so it sets nothing */
+	config_upload("old password line", "#v2\npasswd abc\n",
+		      "#v2\nsystem password 1234\npasswd abc\n");
 }
 
 /* Requiring octet-stream would leave alternate or absent MIME types buffered
