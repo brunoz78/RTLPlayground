@@ -4,6 +4,20 @@ Was sich in den Firmware-Builds dieses Forks geändert hat, das Neueste zuoberst
 
 Die Images selbst gibt es unter [Releases](https://github.com/brunoz78/RTLPlayground/releases).
 
+## Firmware vom 30.12.2026
+
+### Wichtig für deine Switches
+
+- **Spanning Tree:** Ein wegen einer Schleife gesperrter Port wird jetzt sofort wieder gesperrt, wenn die Schleife zurückkommt, während er noch lernt. Bisher blieb er im Lernzustand und merkte sich Adressen aus einem Teil des Netzes, in den er gar nichts weiterleitet ([#1010](https://github.com/RTLPlayground/firmware/issues/1010)). Betrifft dich nur, wenn Spanning Tree eingeschaltet ist.
+
+### Neue Geräte
+
+- YULINCA 2G09110GSN ([#1183](https://github.com/RTLPlayground/firmware/issues/1183))
+
+### Sonstiges
+
+- Dokumentation: Gerätenamen auf mehreren Seiten korrigiert ([#1159](https://github.com/RTLPlayground/firmware/issues/1159), [#1169](https://github.com/RTLPlayground/firmware/issues/1169), [#1171](https://github.com/RTLPlayground/firmware/issues/1171)) und einen Patch für den Compiler beschrieben ([#1172](https://github.com/RTLPlayground/firmware/issues/1172))
+
 ## Firmware vom 25.12.2026
 
 ### Wichtig für deine Switches
