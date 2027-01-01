@@ -4,6 +4,23 @@ Was sich in den Firmware-Builds dieses Forks geändert hat, das Neueste zuoberst
 
 Die Images selbst gibt es unter [Releases](https://github.com/brunoz78/RTLPlayground/releases).
 
+## Firmware vom 01.01.2027
+
+### Wichtig für deine Switches
+
+- **ZX-SWTGW218AS (Platine PCB-SWTG118AS-V2.0):** Der Switch setzt den Netzwerkchip RTL8224 jetzt bei jedem Start zurück. Bisher konnten Einstellungen aus einer früheren Firmware oder von Befehlen aus der Konsole einen Neustart überstehen ([#1185](https://github.com/RTLPlayground/firmware/issues/1185), von dir getestet). Die anderen Modelle in diesem Build sind nicht betroffen.
+
+### Neue Geräte
+
+- NPA AP-7024-2.5G (Platine F7005-2.5GPOE-V1.0) ([#1038](https://github.com/RTLPlayground/firmware/issues/1038))
+- XikeStor SKS3200-8E1X-P ([#1186](https://github.com/RTLPlayground/firmware/issues/1186))
+- Sodola SL902-SWTG024AS mit neuer Platine ([#1102](https://github.com/RTLPlayground/firmware/issues/1102))
+- Hisource Hi-K0801WS (Platine PCB-K0801W-V1.0) ([#1166](https://github.com/RTLPlayground/firmware/issues/1166))
+
+### Sonstiges
+
+- Geräteliste sortiert ([#1154](https://github.com/RTLPlayground/firmware/issues/1154))
+
 ## Firmware vom 30.12.2026
 
 ### Wichtig für deine Switches
